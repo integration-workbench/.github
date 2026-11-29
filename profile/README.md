@@ -9,7 +9,7 @@ Integration Workbench is an independent Java 21 and Spring Boot project for mana
 | **[CRM Integration Service](https://github.com/integration-workbench/crm-integration-service)** | Retrieves contacts from Salesforce and HubSpot in a common JSON format, retaining each contact’s source and external ID. Handles Salesforce JWT bearer authentication and HubSpot OAuth token refresh, with automated tests and GitHub Actions CI. |
 | **[Record Service](https://github.com/integration-workbench/record-service)** | Provides a REST API to create, read, update, and delete local contacts. It uses MySQL with Flyway migrations and JPA optimistic locking to reject stale edits. The repository includes Docker Compose setup and integration tests that run against MySQL with Testcontainers. |
 
-The services run independently today. The next milestone is to import contacts from Salesforce and HubSpot and save them in Record Service’s MySQL database so they can be reviewed and edited locally. From there, the goal is to write local edits back to the CRMs and propagate changes made in either CRM so both stay in sync.
+Record Service imports contacts from Salesforce and HubSpot into MySQL for local review and editing. It follows all provider pages and can resume a failed import from its last saved checkpoint. The next milestone is an Angular app for browsing, editing, and importing contacts. Outbound CRM updates and bidirectional sync are planned.
 
 ## Browse the code
 

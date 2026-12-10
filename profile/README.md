@@ -1,16 +1,23 @@
 # Integration Workbench
 
-Integration Workbench is an independent Java 21 and Spring Boot project for managing contacts across Salesforce and HubSpot from a local workspace. It explores how to handle each CRM’s authentication and data format while giving the local application its own storage and editing rules.
+Integration Workbench is an independent project for importing Salesforce and HubSpot contacts into a local workspace. It combines an Angular frontend with two Java 21 and Spring Boot services for CRM access, contact storage, and batch imports.
 
-## Services
+## Repositories
 
-| Service | What’s in place |
+| Repository | What it does |
 | --- | --- |
-| **[CRM Integration Service](https://github.com/integration-workbench/crm-integration-service)** | Retrieves contacts from Salesforce and HubSpot in a common JSON format, retaining each contact’s source and external ID. Handles Salesforce JWT bearer authentication and HubSpot OAuth token refresh, with automated tests and GitHub Actions CI. |
-| **[Record Service](https://github.com/integration-workbench/record-service)** | Provides a REST API to create, read, update, and delete local contacts. It uses MySQL with Flyway migrations and JPA optimistic locking to reject stale edits. The repository includes Docker Compose setup and integration tests that run against MySQL with Testcontainers. |
+| [Angular app](https://github.com/integration-workbench/angular-app) | Displays local contacts in an Angular Material table with server-side pagination. The Contacts screen can trigger HubSpot and Salesforce imports and refreshes after a successful import. |
+| [Record Service](https://github.com/integration-workbench/record-service) | Stores local contacts in MySQL and exposes a REST API for CRUD and pagination. It uses Flyway for migrations and JPA optimistic locking to reject stale edits. |
+| [CRM Integration Service](https://github.com/integration-workbench/crm-integration-service) | Authenticates with Salesforce and HubSpot and retrieves contacts in a shared JSON format that preserves each provider’s contact ID. |
 
-Record Service imports contacts from Salesforce and HubSpot into MySQL for local review and editing. It follows all provider pages and can resume a failed import from its last saved checkpoint. The next milestone is an Angular app for browsing, editing, and importing contacts. Outbound CRM updates and bidirectional sync are planned.
+## How imports work
 
-## Browse the code
+The Angular app starts the import through Record Service. Record Service uses CRM Integration Service to follow provider pages and stores previously unlinked contacts in MySQL. Spring Batch saves checkpoints so a failed import can resume from the last saved position. The Angular table pages through the local records independently of how contacts are fetched from the CRM.
 
-Start with [Record Service](https://github.com/integration-workbench/record-service) for local persistence, CRUD API examples, and database integration tests. Explore [CRM Integration Service](https://github.com/integration-workbench/crm-integration-service) for Salesforce and HubSpot authentication, contact retrieval, and normalized responses. Each repository includes setup instructions and example requests. Browse all public projects in the [organization’s repository list](https://github.com/orgs/integration-workbench/repositories).
+## Run locally
+
+1. Start Record Service and MySQL. [Record Service setup](https://github.com/integration-workbench/record-service#local-setup)
+2. Start the Angular app to browse local contacts. [Angular app setup](https://github.com/integration-workbench/angular-app#run-locally)
+3. To try live imports, configure and start CRM Integration Service and set the matching CRM connections in Record Service. [CRM setup](https://github.com/integration-workbench/crm-integration-service#local-configuration) · [Import prerequisites](https://github.com/integration-workbench/record-service#import-contacts)
+
+Contact editing is available through the Record Service API. Editing in the Angular app, outbound CRM updates, and bidirectional sync are planned.
